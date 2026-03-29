@@ -22,35 +22,38 @@ def get_engine():
 
 
 @st.cache_data(ttl=3600)
-def get_amenities_summary() -> pd.DataFrame:
-    """İlçe bazlı tesis sayılarını pivot halde döner."""
+def get_livability_scores() -> pd.DataFrame:
+    """mart_livability_scores tablosundan tüm ilçe skorlarını döner."""
     query = """
         SELECT
             district_name,
             city_name,
-            amenity_type,
-            count
-        FROM staging.stg_osm__amenities
-        ORDER BY district_name, amenity_type
+            hospital_count,
+            pharmacy_count,
+            school_count,
+            park_count,
+            supermarket_count,
+            bus_stop_count,
+            health_score,
+            education_score,
+            infrastructure_score,
+            livability_score
+        FROM analytics.mart_livability_scores
+        ORDER BY livability_score DESC
     """
     engine = get_engine()
     with engine.connect() as conn:
-        df = pd.read_sql(text(query), conn)
+        return pd.read_sql(text(query), conn)
 
-    # Pivot: her satır bir ilçe, her kolon bir tesis türü
-    pivot = df.pivot_table(
-        index=["district_name", "city_name"],
-        columns="amenity_type",
-        values="count",
-        aggfunc="sum",
-        fill_value=0
-    ).reset_index()
-    pivot.columns.name = None
-    return pivot
+
+@st.cache_data(ttl=3600)
+def get_amenities_summary() -> pd.DataFrame:
+    """Geriye dönük uyumluluk için livability scores döner."""
+    return get_livability_scores()
 
 
 @st.cache_data(ttl=3600)
 def get_district_list() -> list[str]:
     """İlçe listesini döner."""
-    df = get_amenities_summary()
+    df = get_livability_scores()
     return sorted(df["district_name"].tolist())

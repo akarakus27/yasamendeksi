@@ -6,6 +6,16 @@ sources:
     schema: raw
     description: "Ham veri — ingestion scriptlerinden direkt gelen tablolar"
     tables:
+      - name: ibb_population
+        description: "TÜİK 2023 ilçe nüfus ve alan verisi"
+        columns:
+          - name: district_name
+            tests: [not_null]
+          - name: population
+            tests: [not_null]
+          - name: pop_density
+            tests: [not_null]
+
       - name: osm_amenities
         description: "OpenStreetMap Overpass API'den çekilen ilçe bazlı tesis sayıları"
         columns:
