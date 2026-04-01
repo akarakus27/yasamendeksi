@@ -1,5 +1,5 @@
 """
-Türkiye İlçe Bazlı Yaşanabilirlik Endeksi — Ana uygulama
+Türkiye Yaşanabilirlik Endeksi — Ana uygulama
 """
 import streamlit as st
 
@@ -10,23 +10,54 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Sidebar navigasyon
-st.sidebar.title("🗺️ Yaşanabilirlik Endeksi")
-st.sidebar.markdown("Türkiye ilçelerini çok boyutlu metriklerle karşılaştır.")
+# CSS enjekte
+from style import inject_css
+inject_css()
+
+# ── Sidebar ──
+st.sidebar.markdown("## 🗺️ Yaşanabilirlik Endeksi")
+st.sidebar.caption("Türkiye'nin en kapsamlı yaşanabilirlik analizi")
 st.sidebar.divider()
+
+PAGES = {
+    "🏠 Ana Sayfa":          "Öne çıkan istatistikler & senin için en iyi ilçe",
+    "🗺️ Türkiye Haritası":  "81 il choropleth harita & sıralama",
+    "🏙️ İstanbul İlçeleri": "İlçe bazlı skor & boyut analizi",
+    "⚖️ İlçe Karşılaştır":  "Radar chart ile 3 ilçe karşılaştır",
+    "📊 Metrik Detay":       "Tesis bazlı detaylı sıralama",
+    "🏛️ Kültür Rehberi":    "Müze, galeri, restoran rehberi & gezi önerileri",
+}
 
 page = st.sidebar.radio(
     "Sayfa",
-    ["🏠 Ana Harita", "⚖️ İlçe Karşılaştır", "📊 Metrik Detay"],
-    label_visibility="collapsed"
+    list(PAGES.keys()),
+    label_visibility="collapsed",
+    captions=list(PAGES.values()),
 )
 
 st.sidebar.divider()
-st.sidebar.caption("Veri kaynakları: OpenStreetMap, İBB Açık Veri, OpenAQ")
-st.sidebar.caption("Lisans: MIT | [GitHub](https://github.com)")
 
-# Sayfa yönlendirme
-if page == "🏠 Ana Harita":
+# Sidebar bilgi kartı
+st.sidebar.markdown("""
+**Veri Kaynakları**
+- OpenStreetMap (tesis, trafik, kültür)
+- İBB Açık Veri (nüfus, kültür indeksi)
+- TÜİK 2023 (il nüfus)
+- Wikipedia & Wikidata
+""")
+
+st.sidebar.divider()
+st.sidebar.caption("Geliştirici: Abdülkadir Karakuş")
+st.sidebar.caption("[GitHub](https://github.com) · MIT Lisans")
+
+# ── Sayfa Yönlendirme ──
+if page == "🏠 Ana Sayfa":
+    from views import landing
+    landing.render()
+elif page == "🗺️ Türkiye Haritası":
+    from views import turkey_map
+    turkey_map.render()
+elif page == "🏙️ İstanbul İlçeleri":
     from views import home
     home.render()
 elif page == "⚖️ İlçe Karşılaştır":
@@ -35,3 +66,6 @@ elif page == "⚖️ İlçe Karşılaştır":
 elif page == "📊 Metrik Detay":
     from views import metrics
     metrics.render()
+elif page == "🏛️ Kültür Rehberi":
+    from views import museums
+    museums.render()

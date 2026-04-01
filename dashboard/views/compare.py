@@ -5,11 +5,14 @@ import sys, os
 
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from db import get_livability_scores, get_district_list
+from style import render_insight
 
 SCORE_LABELS = {
     "health_score": "Sağlık",
     "education_score": "Eğitim",
     "infrastructure_score": "Altyapı",
+    "crowding_score": "Kalabalık",
+    "traffic_score": "Trafik",
 }
 
 COUNT_LABELS = {
@@ -86,6 +89,34 @@ def render():
         paper_bgcolor="rgba(0,0,0,0)",
     )
     st.plotly_chart(fig, use_container_width=True)
+
+    # Otomatik insight
+    if len(selected) >= 2:
+        scores = [(d, filtered.loc[d, "livability_score"]) for d in selected if d in filtered.index]
+        scores.sort(key=lambda x: x[1], reverse=True)
+        winner = scores[0]
+        loser = scores[-1]
+        diff = winner[1] - loser[1]
+
+        # En büyük fark boyutunu bul
+        if len(scores) >= 2:
+            score_cols = [c for c in SCORE_LABELS if c in filtered.columns]
+            max_diff_col = None
+            max_diff_val = 0
+            for c in score_cols:
+                v1 = float(filtered.loc[winner[0], c]) if winner[0] in filtered.index else 0
+                v2 = float(filtered.loc[loser[0], c]) if loser[0] in filtered.index else 0
+                if abs(v1 - v2) > max_diff_val:
+                    max_diff_val = abs(v1 - v2)
+                    max_diff_col = SCORE_LABELS.get(c, c)
+
+            render_insight(
+                "Karşılaştırma Özeti",
+                f"{winner[0]} toplam skorda {diff:.1f} puan önde. "
+                f"En büyük fark **{max_diff_col}** boyutunda ({max_diff_val:.0f} puan)."
+            )
+
+    st.divider()
 
     # --- Tesis sayısı tablosu ---
     st.subheader("Tesis Sayıları")

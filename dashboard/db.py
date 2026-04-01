@@ -37,6 +37,9 @@ def get_livability_scores() -> pd.DataFrame:
             health_score,
             education_score,
             infrastructure_score,
+            crowding_score,
+            culture_score,
+            traffic_score,
             livability_score
         FROM analytics.mart_livability_scores
         ORDER BY livability_score DESC
@@ -57,3 +60,54 @@ def get_district_list() -> list[str]:
     """İlçe listesini döner."""
     df = get_livability_scores()
     return sorted(df["district_name"].tolist())
+
+
+@st.cache_data(ttl=3600)
+def get_restaurants() -> pd.DataFrame:
+    """raw.osm_restaurants tablosundan yeme-içme mekanlarını döner."""
+    query = """
+        SELECT
+            district_name,
+            name,
+            amenity_type,
+            cuisine,
+            address,
+            phone,
+            website,
+            opening_hours,
+            lat,
+            lon
+        FROM raw.osm_restaurants
+        ORDER BY district_name, amenity_type, name
+    """
+    engine = get_engine()
+    with engine.connect() as conn:
+        return pd.read_sql(text(query), conn)
+
+
+@st.cache_data(ttl=3600)
+def get_cultural_places() -> pd.DataFrame:
+    """raw.osm_cultural_places tablosundan kültürel mekan listesini döner."""
+    query = """
+        SELECT
+            district_name,
+            name,
+            category,
+            address,
+            wikipedia,
+            wikidata,
+            website,
+            phone,
+            opening_hours,
+            fee,
+            description,
+            image,
+            lat,
+            lon,
+            osm_id
+        FROM raw.osm_cultural_places
+        ORDER BY district_name, category, name
+    """
+    engine = get_engine()
+    with engine.connect() as conn:
+        return pd.read_sql(text(query), conn)

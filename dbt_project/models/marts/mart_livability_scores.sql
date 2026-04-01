@@ -21,6 +21,14 @@ crowding as (
     select * from {{ ref('int_crowding_metrics') }}
 ),
 
+culture as (
+    select * from {{ ref('stg_ibb__culture_index') }}
+),
+
+traffic as (
+    select * from {{ ref('int_traffic_metrics') }}
+),
+
 joined as (
     select
         h.district_name,
@@ -35,29 +43,41 @@ joined as (
         c.population,
         c.area_km2,
         c.pop_density,
+        tr.traffic_signals,
+        tr.crossings,
+        tr.major_roads,
         -- Boyut skorları (0-100)
         h.health_score,
         e.education_score,
         i.infrastructure_score,
         c.crowding_score,
-        -- Toplam skor: sağlık %30, eğitim %25, altyapı %25, kalabalık %20
-        -- crowding_score NULL ise diğer 3 boyutun ortalamasını al
+        coalesce(cu.culture_score, 0)  as culture_score,
+        coalesce(tr.traffic_score, 50) as traffic_score,
+        -- Toplam skor: sağlık %25, eğitim %20, altyapı %20, kalabalık %15, kültür %10, trafik %10
         round(
             case
                 when c.crowding_score is not null then
-                    h.health_score        * 0.30
-                    + e.education_score   * 0.25
-                    + i.infrastructure_score * 0.25
-                    + c.crowding_score    * 0.20
+                    h.health_score                      * 0.25
+                    + e.education_score                 * 0.20
+                    + i.infrastructure_score            * 0.20
+                    + c.crowding_score                  * 0.15
+                    + coalesce(cu.culture_score, 0)     * 0.10
+                    + coalesce(tr.traffic_score, 50)    * 0.10
                 else
-                    (h.health_score + e.education_score + i.infrastructure_score) / 3.0
+                    h.health_score                      * 0.30
+                    + e.education_score                 * 0.25
+                    + i.infrastructure_score            * 0.25
+                    + coalesce(cu.culture_score, 0)     * 0.10
+                    + coalesce(tr.traffic_score, 50)    * 0.10
             end,
         1) as livability_score,
         current_timestamp as calculated_at
     from health h
-    left join education    e using (district_name, city_name)
-    left join infrastructure i using (district_name, city_name)
-    left join crowding      c on h.district_name = c.district_name
+    left join education      e  using (district_name, city_name)
+    left join infrastructure i  using (district_name, city_name)
+    left join crowding       c  on h.district_name = c.district_name
+    left join culture        cu on h.district_name = cu.district_name
+    left join traffic        tr on h.district_name = tr.district_name
 )
 
 select * from joined

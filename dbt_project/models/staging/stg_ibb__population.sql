@@ -12,7 +12,7 @@ with source as (
 latest as (
     -- En güncel yılı al
     select * from source
-    where year = (select max(year) from source)
+    where year = 2023
 ),
 
 final as (

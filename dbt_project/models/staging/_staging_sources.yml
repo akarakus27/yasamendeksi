@@ -6,6 +6,30 @@ sources:
     schema: raw
     description: "Ham veri — ingestion scriptlerinden direkt gelen tablolar"
     tables:
+      - name: turkey_provinces
+        description: "TÜİK 2023 Türkiye 81 il nüfus ve alan verisi"
+        columns:
+          - name: province_name
+            tests: [not_null]
+          - name: population
+            tests: [not_null]
+
+      - name: osm_province_amenities
+        description: "OSM Overpass API — 80 il bazlı tesis sayıları"
+        columns:
+          - name: province_name
+            tests: [not_null]
+          - name: amenity_type
+            tests: [not_null]
+
+      - name: ibb_culture_index
+        description: "İBB 34 Dakika kültürel aktivite indeksi — ilçe bazlı"
+        columns:
+          - name: district_name
+            tests: [not_null]
+          - name: culture_index
+            tests: [not_null]
+
       - name: ibb_population
         description: "TÜİK 2023 ilçe nüfus ve alan verisi"
         columns:
@@ -42,3 +66,15 @@ sources:
             description: "Tesis sayısı"
             tests:
               - not_null
+
+      - name: osm_traffic
+        description: "OpenStreetMap'ten çekilen ilçe bazlı trafik verileri"
+        columns:
+          - name: district_name
+            tests: [not_null]
+          - name: traffic_signals
+            tests: [not_null]
+          - name: crossings
+            tests: [not_null]
+          - name: major_roads
+            tests: [not_null]

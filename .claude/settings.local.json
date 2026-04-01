@@ -1,8 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(ls \"c:/Users/Abdul/Desktop/Yeni klasör \\(2\\)/yaşamendeksi\")",
-      "Bash(docker exec:*)"
-    ]
-  }
-}
